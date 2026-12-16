@@ -151,12 +151,6 @@
   line-height: 1.4;
 }
 
-.team-page .project-card .delete-link {
-  display: inline-block;
-  margin-left: 0;
-  padding: 0.2rem 0;
-}
-
 .team-page .empty-state {
   padding: 1.5rem 1rem;
   color: var(--muted);

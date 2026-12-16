@@ -82,13 +82,4 @@ export class TeamComponent implements OnInit {
       });
   }
 
-  deleteProject(projectId: number) {
-    if (confirm('Tem a certeza que quer eliminar este projeto?')) {
-      this.api.deleteProject(projectId).subscribe({
-        next: () => {
-          this.projects = this.projects.filter((p) => p.id !== projectId);
-        },
-      });
-    }
-  }
 }

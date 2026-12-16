@@ -57,11 +57,6 @@
               <h4>{{ p.name }}</h4>
               @if (p.description) { <p class="muted">{{ p.description.slice(0, 50) }}</p> }
             </a>
-            @if (isAdmin) {
-            <a href="#" class="delete-link" (click)="deleteProject(p.id); $event.preventDefault()">
-              Eliminar
-            </a>
-            }
           </div>
         }
       </div>

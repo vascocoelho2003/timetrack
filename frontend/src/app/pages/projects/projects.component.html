@@ -1,6 +1,9 @@
 <div class="page my-projects-page">
   <div class="page-header">
     <h2>Os meus projetos</h2>
+    @if (adminTeams.length > 0) {
+    <button type="button" class="btn btn-primary" (click)="openForm()">Criar Projeto</button>
+    }
   </div>
     <section>
          <div class="grid">
@@ -14,4 +17,38 @@
         }
       </div>
     </section>
+
+    @if (showForm) {
+    <div class="modal-overlay" (click)="closeForm()">
+      <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ choosingTeam ? 'Qual a equipa?' : 'Novo projeto' }}</h3>
+        </div>
+
+        @if (!choosingTeam) {
+        <form (ngSubmit)="openTeamChoice()">
+          <input class="field" name="projectName" [(ngModel)]="projectName" placeholder="Nome do projeto" maxlength="50" />
+          <input class="field" name="projectDesc" [(ngModel)]="projectDesc" placeholder="Descrição (opcional)" maxlength="50" />
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="!projectName.trim()">Criar Projeto</button>
+            <button type="button" class="btn" (click)="closeForm()">Cancelar</button>
+          </div>
+        </form>
+        } @else {
+        <p class="muted">Escolha a equipa do projeto "{{ projectName }}".</p>
+        <select class="field" [(ngModel)]="selectedTeamId">
+          <option [ngValue]="null" disabled>Selecione uma equipa</option>
+          @for (t of adminTeams; track t.id) {
+          <option [ngValue]="t.id">{{ t.name }}</option>
+          }
+        </select>
+        @if (createError) { <div class="alert">{{ createError }}</div> }
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" (click)="createProject()" [disabled]="selectedTeamId === null || creating">Confirmar</button>
+          <button type="button" class="btn" (click)="closeForm()" [disabled]="creating">Cancelar</button>
+        </div>
+        }
+      </div>
+    </div>
+    }
   </div>
