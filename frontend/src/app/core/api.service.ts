@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import {
   Team,
   TeamMember,
+  TeamStats,
   Project,
   TaskList,
   Task,
@@ -59,6 +60,15 @@ export class ApiService {
    */
   createTeam(name: string) {
     return this.http.post<Team>(`${API}/teams`, { name });
+  }
+
+  /**
+   * Obtém o resumo da equipa e as horas por membro
+   * @param teamId
+   * @returns
+   */
+  getTeamStats(teamId: number) {
+    return this.http.get<TeamStats>(`${API}/teams/${teamId}/stats`);
   }
 
   /**

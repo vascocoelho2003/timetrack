@@ -397,6 +397,106 @@ router.delete("/:teamId", (req, res) => {
   res.status(204).send();
 });
 
+/**
+ * @openapi
+ * /api/teams/{teamId}/stats:
+ *   get:
+ *     tags: [Teams]
+ *     summary: Resumo da equipa e horas por membro
+ *     description: Admins da equipa veem as horas de todos os membros; os restantes veem só as próprias.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: teamId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     responses:
+ *       200:
+ *         description: Estatísticas da equipa
+ *       403:
+ *         description: Sem acesso à equipa
+ */
+router.get("/:teamId/stats", (req, res) => {
+  const teamId = +req.params.teamId;
+  if (!isTeamMember(req.user.id, teamId)) {
+    return res.status(403).json({ error: "Sem acesso a esta equipa" });
+  }
+
+  // semana a começar à segunda-feira, na hora local do servidor
+  const now = new Date();
+  const weekStart = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() - ((now.getDay() + 6) % 7),
+  ).toISOString();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+
+  // as subtarefas podem não ter lista própria, herdam a da tarefa principal
+  const teamTasks = `
+    WITH team_tasks AS (
+      SELECT t.id, t.status, t.due_date, t.completed_at,
+             (p.active = 'TRUE' AND tl.active = 'TRUE') AS visible
+      FROM tasks t
+      LEFT JOIN tasks parent ON parent.id = t.parent_task_id
+      JOIN task_lists tl ON tl.id = COALESCE(t.task_list_id, parent.task_list_id)
+      JOIN projects p ON p.id = tl.project_id
+      WHERE p.team_id = @teamId
+    )`;
+
+  const tasks = db
+    .prepare(
+      `${teamTasks}
+      SELECT
+        COALESCE(SUM(status <> 'done'), 0) AS openTasks,
+        COALESCE(SUM(status <> 'done' AND date(due_date) < date('now', 'localtime')), 0) AS overdueTasks,
+        COALESCE(SUM(status = 'done' AND datetime(completed_at) >= datetime(@monthStart)), 0) AS completedThisMonth
+      FROM team_tasks
+      WHERE visible`,
+    )
+    .get({ teamId, monthStart });
+
+  // o tempo já gasto conta mesmo que o projeto ou a lista estejam inativos
+  const hours = db
+    .prepare(
+      `${teamTasks}
+      SELECT te.user_id AS userId,
+        COALESCE(SUM(CASE WHEN datetime(te.start) >= datetime(@weekStart) THEN te.duration END), 0) AS weekSeconds,
+        COALESCE(SUM(CASE WHEN datetime(te.start) >= datetime(@monthStart) THEN te.duration END), 0) AS monthSeconds
+      FROM time_entries te
+      JOIN team_tasks tt ON tt.id = te.task_id
+      WHERE te.end IS NOT NULL
+      GROUP BY te.user_id`,
+    )
+    .all({ teamId, weekStart, monthStart });
+
+  const seesEveryone = isTeamAdmin(req.user.id, teamId);
+  const members = db
+    .prepare(
+      `SELECT u.id, u.username FROM team_members tm
+       JOIN users u ON u.id = tm.user_id
+       WHERE tm.team_id = ?`,
+    )
+    .all(teamId)
+    .filter((u) => seesEveryone || u.id === req.user.id)
+    .map((u) => {
+      const h = hours.find((x) => x.userId === u.id);
+      return {
+        ...u,
+        weekSeconds: h?.weekSeconds || 0,
+        monthSeconds: h?.monthSeconds || 0,
+      };
+    });
+
+  res.json({
+    ...tasks,
+    weekSeconds: hours.reduce((sum, h) => sum + h.weekSeconds, 0),
+    monthSeconds: hours.reduce((sum, h) => sum + h.monthSeconds, 0),
+    members,
+  });
+});
+
 router.get("/:teamId", (req, res) => {
   const teamId = +req.params.teamId;
   const team = db.prepare(`SELECT id, name FROM teams WHERE id = ?`).get(teamId);
