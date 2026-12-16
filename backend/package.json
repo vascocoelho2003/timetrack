@@ -11,7 +11,7 @@
     "@fullcalendar/angular": "^7.0.2",
     "@fullcalendar/core": "^7.0.2",
     "bcryptjs": "^2.4.3",
-    "better-sqlite3": "^11.7.0",
+    "better-sqlite3": "^13.2.0",
     "cors": "^2.8.5",
     "dotenv": "^17.4.2",
     "express": "^4.21.2",

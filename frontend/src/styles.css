@@ -281,6 +281,11 @@ textarea {
   resize: vertical;
 }
 
+:root.dark-mode input[type="date"]::-webkit-calendar-picker-indicator,
+:root.dark-mode input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
 input:focus,
 textarea:focus,
 select:focus {
