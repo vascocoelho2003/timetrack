@@ -169,11 +169,14 @@ export interface project_report {
 }
 
 export interface todo_tasks {
+  id: number;
+  project_id: number | null; // null nas tarefas pessoais
   title: string;
   due_date: string;
 }
 
 export interface my_projects {
+  project_id: number;
   project_name: string;
   team_name: string;
 }

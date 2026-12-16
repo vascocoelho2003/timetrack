@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import {
@@ -151,6 +152,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private location: Location,
     private api: ApiService,
     public auth: AuthService,
     public timer: TimerService,
@@ -290,6 +292,13 @@ export class ProjectComponent implements OnInit, OnDestroy {
       this.api.getTeamMembers(p.team_id).subscribe((m) => (this.members = m));
     });
     this.loadBoard(projectId);
+    // vindo do dashboard: ?task=ID abre logo os detalhes da tarefa
+    const taskId = Number(this.route.snapshot.queryParamMap.get('task'));
+    if (taskId) {
+      this.openTask(taskId);
+      // tira o parâmetro do URL para um recarregar não voltar a abrir a tarefa
+      this.location.replaceState(`/projects/${projectId}`);
+    }
     this.timer.refresh();
     this.api.getClients().subscribe((data) => {
       this.clients = data;

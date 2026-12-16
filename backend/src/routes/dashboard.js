@@ -117,11 +117,17 @@ router.get("/my-todo-tasks", authMiddleware, async (req, res) => {
     .prepare(
       `
         SELECT
+            t.id,
             t.title,
-            t.due_date
+            t.due_date,
+            tl.project_id
         FROM task_assignees ta
         JOIN tasks t
             ON t.id = ta.task_id
+        LEFT JOIN tasks parent
+            ON parent.id = t.parent_task_id
+        LEFT JOIN task_lists tl
+            ON tl.id = COALESCE(t.task_list_id, parent.task_list_id)
         WHERE ta.user_id = ?
           AND t.status = 'todo'
         ORDER BY
@@ -157,6 +163,7 @@ router.get("/my-projects", authMiddleware, async (req, res) => {
     .prepare(
       `
         SELECT DISTINCT
+            p.id AS project_id,
             p.name AS project_name,
             t.name AS team_name
         FROM team_members tm

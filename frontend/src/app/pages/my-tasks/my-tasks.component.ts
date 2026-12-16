@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Location } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import {
@@ -148,6 +149,7 @@ export class MyTasksComponent implements OnInit {
   constructor(
     private api: ApiService,
     private route: ActivatedRoute,
+    private location: Location,
     public auth: AuthService,
     public timer: TimerService,
   ) {}
@@ -160,6 +162,11 @@ export class MyTasksComponent implements OnInit {
       this.resetPage();
     });
     this.loadTasks();
+    const taskId = Number(this.route.snapshot.queryParamMap.get('task'));
+    if (taskId) {
+      this.openTask({ id: taskId });
+      this.location.replaceState('/my-tasks');
+    }
     this.timer.refresh();
     this.api.getClients().subscribe((clients) => {
       this.clients = clients;
