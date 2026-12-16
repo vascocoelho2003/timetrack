@@ -77,6 +77,7 @@ router.get("/dashboard", authMiddleware, async (req, res) => {
                 JOIN tasks t ON t.id = ta.task_id
                 WHERE ta.user_id = u.id
                   AND t.priority = 'high'
+                  AND t.status <> 'done'
             ) AS high_priority_tasks
 
         FROM users u
