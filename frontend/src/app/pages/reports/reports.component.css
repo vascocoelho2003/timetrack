@@ -257,3 +257,14 @@
 :host-context(.dark-mode) .stat-priority .stat-value {
   color: #fde68a;
 }
+
+.item-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item-link:hover .list-item-name {
+  color: var(--primary);
+  text-decoration: underline;
+}
