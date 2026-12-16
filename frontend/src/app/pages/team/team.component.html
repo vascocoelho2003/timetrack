@@ -4,8 +4,51 @@
       <h2>{{ teamName }}</h2>
     </div>
 
+    @if (stats) {
+    <div class="stats">
+      <div class="card stat">
+        <span class="muted">Horas da Equipa esta Semana</span>
+        <strong>{{ formatHours(stats.weekSeconds) }}</strong>
+      </div>
+      <div class="card stat">
+        <span class="muted">Tarefas em Aberto</span>
+        <strong>{{ stats.openTasks }}</strong>
+      </div>
+      <div class="card stat">
+        <span class="muted">Tarefas Atrasadas</span>
+        <strong [class.stat-danger]="stats.overdueTasks > 0">{{ stats.overdueTasks }}</strong>
+      </div>
+      <div class="card stat">
+        <span class="muted">Concluídas este mês</span>
+        <strong>{{ stats.completedThisMonth }}</strong>
+      </div>
+    </div>
+
     <section class="card section">
-      <h3>Membros</h3>
+      <div class="section-header">
+        <h3>{{ isAdmin ? 'Horas por membro' : 'As minhas horas' }}</h3>
+        <select class="period" [(ngModel)]="period" aria-label="Período">
+          <option value="week">Esta semana</option>
+          <option value="month">Este mês</option>
+        </select>
+      </div>
+      @for (row of memberHours; track row.id) {
+      <div class="hours-row">
+        <span class="hours-name">{{ row.username }}</span>
+        <div class="hours-track"><div class="hours-bar" [style.width.%]="row.percent"></div></div>
+        <span class="hours-value">{{ formatHours(row.seconds) }}</span>
+      </div>
+      }
+    </section>
+    }
+
+    <section class="card section">
+      <button type="button" class="section-toggle" (click)="showMembers = !showMembers" [attr.aria-expanded]="showMembers">
+        <span>Membros ({{ members.length }})</span>
+        <span aria-hidden="true">{{ showMembers ? '▾' : '▸' }}</span>
+      </button>
+      @if (showMembers) {
+      <div class="section-body">
       @if (isAdmin) {
         <div class="inline-form">
           <input [(ngModel)]="memberEmail" placeholder="Email do utilizador" />
@@ -15,38 +58,41 @@
           </select>
           <button class="btn btn-primary" (click)="addMember()">Adicionar</button>
         </div>
-        @if (memberError) { <div class="alert">{{ memberError }}</div> }
       }
+      @if (memberError) { <div class="alert">{{ memberError }}</div> }
       <ul class="member-list">
         @for (m of members; track m.id) {
           <li>
             <div class="member-item">
               <span>{{ m.username }} ({{ m.email }})</span>
-              <span class="badge" [class.badge-admin]="m.role === 'admin'">
-                {{ m.role === 'admin' ? 'Admin' : 'Membro' }}
-              </span>
               @if (isAdmin) {
+                <select #roleSelect class="role-select" (change)="changeRole(m, roleSelect)" [disabled]="isLastAdmin(m)" [title]="isLastAdmin(m) ? 'A equipa tem de ter pelo menos um admin' : ''" [attr.aria-label]="'Role de ' + m.username">
+                  <option value="member" [selected]="m.role === 'member'">Membro</option>
+                  <option value="admin" [selected]="m.role === 'admin'">Admin</option>
+                </select>
+              } @else {
+                <span class="badge" [class.badge-admin]="m.role === 'admin'">
+                  {{ m.role === 'admin' ? 'Admin' : 'Membro' }}
+                </span>
+              }
+              @if (isAdmin && !isLastAdmin(m)) {
                 <a href="#" class="delete-link" (click)="removeMember(m.id); $event.preventDefault()" title="Remover membro">Remover</a>
               }
             </div>
           </li>
         }
       </ul>
+      </div>
+      }
     </section>
 
-    @if (isAdmin) {
-      <section class="card section">
-        <h3>Novo projeto</h3>
-        <div class="inline-form">
-          <input [(ngModel)]="projectName" placeholder="Nome do projeto" maxlength="50"/>
-          <input [(ngModel)]="projectDesc" placeholder="Descrição (opcional)" maxlength="50" />
-          <button class="btn btn-primary" (click)="createProject()">Criar projeto</button>
-        </div>
-      </section>
-    }
-
     <section>
-      <h3>Projetos</h3>
+      <div class="section-header">
+        <h3>Projetos</h3>
+        @if (isAdmin) {
+          <button type="button" class="btn btn-primary" (click)="openProjectForm()">Criar Projeto</button>
+        }
+      </div>
       @if (projects.length === 0) {
         <div class="empty-state card"><p>Nenhum projeto ainda.</p></div>
       }
@@ -61,4 +107,23 @@
         }
       </div>
     </section>
+
+    @if (showProjectForm) {
+    <div class="modal-overlay" (click)="closeProjectForm()">
+      <div class="modal card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Novo projeto</h3>
+        </div>
+        <form (ngSubmit)="createProject()">
+          <input class="field" name="projectName" [(ngModel)]="projectName" placeholder="Nome do projeto" maxlength="50" />
+          <input class="field" name="projectDesc" [(ngModel)]="projectDesc" placeholder="Descrição (opcional)" maxlength="50" />
+          @if (projectError) { <div class="alert">{{ projectError }}</div> }
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-primary" [disabled]="!projectName.trim() || creatingProject">Criar Projeto</button>
+            <button type="button" class="btn" (click)="closeProjectForm()" [disabled]="creatingProject">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    }
   </div>

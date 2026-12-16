@@ -190,6 +190,15 @@ export interface TeamModel {
   name: string;
 }
 
+export interface TeamStats {
+  openTasks: number;
+  overdueTasks: number;
+  completedThisMonth: number;
+  weekSeconds: number;
+  monthSeconds: number;
+  members: { id: number; username: string; weekSeconds: number; monthSeconds: number }[];
+}
+
 export interface TeamMember extends User {
   role: 'admin' | 'member';
 }
