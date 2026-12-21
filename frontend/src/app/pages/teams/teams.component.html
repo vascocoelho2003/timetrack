@@ -30,7 +30,7 @@
               {{ team.role === 'admin' ? 'Admin' : 'Membro' }}
             </span>
           </a>
-          @if (team.role === 'admin') {
+          @if (team.role === 'admin' && !team.active_projects) {
           <br><br>
             <a href="#" class="delete-link" (click)="deleteTeam(team.id); $event.preventDefault()">
             Eliminar

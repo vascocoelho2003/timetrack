@@ -186,6 +186,7 @@ export interface Team {
   name: string;
   created_by: number;
   role: 'admin' | 'member';
+  active_projects?: number;
 }
 
 export interface TeamModel {

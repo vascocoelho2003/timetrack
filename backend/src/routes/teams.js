@@ -39,7 +39,8 @@ router.get("/", (req, res) => {
   const teams = db
     .prepare(
       `
-    SELECT t.*, tm.role
+    SELECT t.*, tm.role,
+      (SELECT COUNT(*) FROM projects p WHERE p.team_id = t.id AND p.active NOT IN (0, 'FALSE')) AS active_projects
     FROM teams t
     JOIN team_members tm ON tm.team_id = t.id
     WHERE tm.user_id = ?
@@ -391,6 +392,17 @@ router.delete("/:teamId", (req, res) => {
     return res
       .status(403)
       .json({ error: "Apenas admins podem eliminar equipas" });
+  }
+
+  const { n: activeProjects } = db
+    .prepare(
+      "SELECT COUNT(*) AS n FROM projects WHERE team_id = ? AND active NOT IN (0, 'FALSE')",
+    )
+    .get(teamId);
+  if (activeProjects > 0) {
+    return res.status(409).json({
+      error: "Não é possível eliminar uma equipa com projetos ativos",
+    });
   }
 
   db.prepare("DELETE FROM teams WHERE id = ?").run(teamId);
