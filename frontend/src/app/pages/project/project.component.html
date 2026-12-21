@@ -302,8 +302,8 @@
                   <input type="date" [(ngModel)]="editDueDate" />
                 </div>
                 <div class="field">
-                  <label>Data de alerta</label>
-                  <input type="date" [(ngModel)]="editAlertDate" />
+                  <label>Alerta (dias antes do prazo)</label>
+                  <app-number-input [min]="0" [step]="1" [placeholder]="editDueDate ? 'Sem alerta' : 'Defina primeiro o prazo'" [disabled]="!editDueDate" [(ngModel)]="editAlertOffset"></app-number-input>
                 </div>
                 @if (editStatus === 'done') {
                   <div class="field">
@@ -362,9 +362,9 @@
                     <div class="field">
                       <label>Tempo esperado</label>
                       <div class="duration-fields">
-                        <input type="number" min="0" [(ngModel)]="editExpectedHours" placeholder="0" />
+                        <app-number-input [min]="0" placeholder="0" [(ngModel)]="editExpectedHours"></app-number-input>
                         <span class="duration-suffix">h</span>
-                        <input type="number" min="0" max="59" [(ngModel)]="editExpectedMinutes" placeholder="0" />
+                        <app-number-input [min]="0" [max]="59" placeholder="0" [(ngModel)]="editExpectedMinutes"></app-number-input>
                         <span class="duration-suffix">min</span>
                       </div>
                     </div>
@@ -448,40 +448,72 @@
           @if (isAdmin) {
             <details class="form-section">
               <summary>Recorrência</summary>
-              <div class="form-section-body field-grid">
-                <div class="field">
-                  <label>Tipo</label>
-                  <select [(ngModel)]="recurrenceRuleType">
-                    <option value="fixed_day">Dia fixo</option>
-                    <option value="business_day">Dia útil</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>Frequência</label>
-                  <select [(ngModel)]="recurrenceFrequency">
-                    <option value="daily">Diária</option>
-                    <option value="weekly">Semanal</option>
-                    <option value="monthly">Mensal</option>
-                    <option value="yearly">Anual</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label>Intervalo</label>
-                  <input type="number" min="1" [(ngModel)]="recurrenceInterval" />
-                </div>
-                @if (recurrenceFrequency === 'monthly' || recurrenceFrequency === 'yearly') {
-                  <p class="muted field-span">O dia e o mês serão calculados automaticamente a partir do prazo da tarefa.</p>
-                }
-                <div class="field-span">
-                  <button class="btn btn-primary" (click)="createRecurrence()">
-                    {{ recurrenceRule ? 'Atualizar recorrência' : 'Criar recorrência' }}
-                  </button>
+              <div class="form-section-body">
+                @if (recurrenceRule) {
+                  <div class="recurrence-empty">
+                    <p>{{ recurrenceSummary }}</p>
+                    <div class="form-actions">
+                      <button class="btn btn-ghost btn-sm" type="button" (click)="openRecurrenceModal()">Editar</button>
+                      <button class="btn btn-danger-outline btn-sm" type="button" (click)="deleteRecurrence()">Eliminar</button>
+                    </div>
+                  </div>
                   @if (recurrenceMessage) {
                     <p class="muted">{{ recurrenceMessage }}</p>
                   }
-                </div>
+                } @else {
+                  <div class="recurrence-empty">
+                    <p class="muted">{{ selectedTask.due_date ? 'Esta tarefa não tem recorrência.' : 'Defina e guarde um prazo na tarefa para poder criar uma recorrência.' }}</p>
+                    <button class="btn btn-primary btn-sm" type="button" [disabled]="!selectedTask.due_date" (click)="openRecurrenceModal()">+ Adicionar recorrência</button>
+                  </div>
+                  @if (recurrenceMessage) {
+                    <p class="muted">{{ recurrenceMessage }}</p>
+                  }
+                }
               </div>
             </details>
+
+            @if (showRecurrenceModal) {
+              <div class="modal-overlay modal-overlay-top" (click)="closeRecurrenceModal()">
+                <div class="modal card" (click)="$event.stopPropagation()">
+                  <div class="modal-header">
+                    <h3>{{ recurrenceRule ? 'Editar recorrência' : 'Nova recorrência' }}</h3>
+                    <button class="btn-icon" type="button" aria-label="Fechar" (click)="closeRecurrenceModal()">✕</button>
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label>Tipo</label>
+                      <select [(ngModel)]="recurrenceRuleType">
+                        <option value="fixed_day">Dia fixo</option>
+                        <option value="business_day">Dia útil</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Frequência</label>
+                      <select [(ngModel)]="recurrenceFrequency">
+                        <option value="daily">Diária</option>
+                        <option value="weekly">Semanal</option>
+                        <option value="monthly">Mensal</option>
+                        <option value="yearly">Anual</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Intervalo</label>
+                      <app-number-input [min]="1" [(ngModel)]="recurrenceInterval"></app-number-input>
+                    </div>
+                    @if (recurrenceFrequency === 'monthly' || recurrenceFrequency === 'yearly') {
+                      <p class="muted field-span">O dia da semana, o dia e o mês são calculados automaticamente a partir do prazo da tarefa.</p>
+                    }
+                  </div>
+                  @if (recurrenceMessage) {
+                    <p class="muted">{{ recurrenceMessage }}</p>
+                  }
+                  <div class="modal-actions">
+                    <button class="btn btn-primary" type="button" (click)="createRecurrence()">{{ recurrenceRule ? 'Guardar' : 'Criar recorrência' }}</button>
+                    <button class="btn btn-ghost" type="button" (click)="closeRecurrenceModal()">Cancelar</button>
+                  </div>
+                </div>
+              </div>
+            }
           }
 
           <details class="form-section">
@@ -628,8 +660,8 @@
                         <input type="date" [(ngModel)]="newSubtaskDueDate" />
                       </div>
                       <div class="field">
-                        <label>Data de alerta</label>
-                        <input type="date" [(ngModel)]="newSubtaskAlertDate" />
+                        <label>Alerta (dias antes do prazo)</label>
+                        <app-number-input [min]="0" [step]="1" [placeholder]="newSubtaskDueDate ? 'Sem alerta' : 'Defina primeiro o prazo'" [disabled]="!newSubtaskDueDate" [(ngModel)]="newSubtaskAlertOffset"></app-number-input>
                       </div>
                       <div class="field field-span">
                         <label>Atribuídos</label>
@@ -733,17 +765,17 @@
               </select>
               <label>Prazo</label>
               <input type="date" [(ngModel)]="newTaskDueDate" />
-              <label>Data de Alerta</label>
-              <input type="date" [(ngModel)]="alertDate" />
+              <label>Alerta (dias antes do prazo)</label>
+              <app-number-input [min]="0" [step]="1" [placeholder]="newTaskDueDate ? 'Sem alerta' : 'Defina primeiro o prazo'" [disabled]="!newTaskDueDate" [(ngModel)]="alertOffsetDays"></app-number-input>
               <label>Atribuídos</label>
               <app-assignee-select
                 [members]="members"
                 [(selectedIds)]="newTaskAssignees" />
               <label>Tempo esperado</label>
               <div class="duration-fields">
-                <input type="number" min="0" [(ngModel)]="newExpectedHours" placeholder="0" />
+                <app-number-input [min]="0" placeholder="0" [(ngModel)]="newExpectedHours"></app-number-input>
                 <span class="duration-suffix">h</span>
-                <input type="number" min="0" max="59" [(ngModel)]="newExpectedMinutes" placeholder="0" />
+                <app-number-input [min]="0" [max]="59" placeholder="0" [(ngModel)]="newExpectedMinutes"></app-number-input>
                 <span class="duration-suffix">min</span>
               </div>
             </div>

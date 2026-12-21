@@ -9,6 +9,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Location } from '@angular/common';
+import { NumberInputComponent } from '../../shared/number-input/number-input.component';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import {
@@ -46,6 +47,7 @@ import { AssigneeSelectComponent } from '../../shared/assignee-select/assignee-s
   standalone: true,
   imports: [
     FormsModule,
+    NumberInputComponent,
     RouterLink,
     MatCheckboxModule,
     DragDropModule,
@@ -93,7 +95,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   newTaskDescription = '';
   newTaskPriority = 'medium';
   newTaskDueDate = '';
-  alertDate = '';
+  alertOffsetDays: number | null = null;
   newTaskAssignees: number[] = [];
   newExpectedHours: number | null = null;
   newExpectedMinutes: number | null = null;
@@ -102,7 +104,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   newSubtaskDescription = '';
   newSubtaskPriority = 'medium';
   newSubtaskDueDate = '';
-  newSubtaskAlertDate = '';
+  newSubtaskAlertOffset: number | null = null;
   newSubtaskAssignees: number[] = [];
   newSubtaskError = '';
   selectedTask: (Task & { comments?: Comment[] }) | null = null;
@@ -111,7 +113,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   editStatus = 'todo';
   editPriority = 'medium';
   editDueDate = '';
-  editAlertDate = '';
+  editAlertOffset: number | null = null;
   editExpectedHours: number | null = null;
   editExpectedMinutes: number | null = null;
   editAssignees: number[] = [];
@@ -137,6 +139,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
   recurrenceStartDate = '';
   recurrenceEndDate = '';
   recurrenceMessage = '';
+  showRecurrenceModal = false;
   editDocsUrl = '';
   docsUrlError = '';
   recurrenceRule: RecurrenceRule | null = null;
@@ -613,7 +616,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         description: this.newTaskDescription,
         priority: this.newTaskPriority as Task['priority'],
         dueDate: this.newTaskDueDate || null,
-        alertDate: this.alertDate || null,
+        alertOffsetDays: this.alertOffsetDays,
         assigneeIds: this.newTaskAssignees,
         expectedTime: hoursMinutesToSeconds(
           this.newExpectedHours,
@@ -645,7 +648,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
           this.newTaskTitle = '';
           this.newTaskDescription = '';
           this.newTaskDueDate = '';
-          this.alertDate = '';
+          this.alertOffsetDays = null;
           this.newTaskAssignees = [];
           this.newExpectedHours = null;
           this.newExpectedMinutes = null;
@@ -724,7 +727,9 @@ export class ProjectComponent implements OnInit, OnDestroy {
       this.editStatus = task.status;
       this.editPriority = task.priority;
       this.editDueDate = task.due_date?.slice(0, 10) || '';
-      this.editAlertDate = task.next_alert_date?.slice(0, 10) || '';
+      this.editAlertOffset = task.next_alert_date
+        ? (task.alert_offset_days ?? null)
+        : null;
       const expected = durationToHoursMinutes(task.expected_time);
       this.editExpectedHours = expected.hours;
       this.editExpectedMinutes = expected.minutes;
@@ -760,7 +765,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
     this.newSubtaskDescription = '';
     this.newSubtaskPriority = 'medium';
     this.newSubtaskDueDate = '';
-    this.newSubtaskAlertDate = '';
+    this.newSubtaskAlertOffset = null;
     this.newSubtaskAssignees = [];
     this.newSubtaskError = '';
   }
@@ -787,7 +792,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         description: this.newSubtaskDescription,
         priority: this.newSubtaskPriority as Task['priority'],
         dueDate: this.newSubtaskDueDate || null,
-        alertDate: this.newSubtaskAlertDate || null,
+        alertOffsetDays: this.newSubtaskAlertOffset,
         assigneeIds: this.newSubtaskAssignees,
       })
       .subscribe({
@@ -829,7 +834,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         status: this.statusToSave(),
         priority: this.editPriority as Task['priority'],
         dueDate: this.editDueDate || null,
-        next_alert_date: this.editAlertDate || null,
+        alertOffsetDays: this.editAlertOffset ?? null,
         assigneeIds: this.editAssignees,
         clientId: this.clientId,
         docs_url: docsUrl,
@@ -1046,6 +1051,57 @@ export class ProjectComponent implements OnInit, OnDestroy {
     this.recurrenceStartDate = this.editDueDate;
     this.recurrenceEndDate = rule?.end_date?.slice(0, 10) || '';
     this.recurrenceMessage = '';
+    this.showRecurrenceModal = false;
+  }
+
+  get recurrenceSummary(): string {
+    const r = this.recurrenceRule;
+    if (!r) return '';
+    const n = Number(r.interval) || 1;
+    const units: Record<string, [string, string, string]> = {
+      daily: ['Todos os dias', 'dias', ''],
+      weekly: ['Todas as semanas', 'semanas', ''],
+      monthly: ['Todos os meses', 'meses', ''],
+      yearly: ['Todos os anos', 'anos', ''],
+    };
+    const [every, plural] = units[r.frequency] || ['', '', ''];
+    let text = n > 1 ? `A cada ${n} ${plural}` : every;
+    if (r.frequency === 'weekly' && r.weekday) {
+      const days: Record<string, string> = {
+        monday: 'segunda-feira',
+        tuesday: 'terça-feira',
+        wednesday: 'quarta-feira',
+        thursday: 'quinta-feira',
+        friday: 'sexta-feira',
+        saturday: 'sábado',
+        sunday: 'domingo',
+      };
+      text += ` (${days[r.weekday] || r.weekday})`;
+    }
+    if (r.frequency === 'monthly' && r.day_of_month) {
+      text += `, dia ${r.day_of_month}`;
+    }
+    if (r.frequency === 'yearly' && r.day_of_month && r.month_of_year) {
+      const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      text += `, a ${r.day_of_month} de ${months[r.month_of_year - 1]}`;
+    }
+    text += r.rule_type === 'business_day' ? ' · Dia útil' : ' · Dia fixo';
+    if (r.end_date) {
+      const [y, m, d] = r.end_date.slice(0, 10).split('-');
+      text += ` · até ${d}/${m}/${y}`;
+    }
+    return text;
+  }
+
+  openRecurrenceModal() {
+    if (!this.selectedTask?.due_date) return;
+    this.resetRecurrenceForm(this.recurrenceRule);
+    this.showRecurrenceModal = true;
+  }
+
+  closeRecurrenceModal() {
+    this.showRecurrenceModal = false;
+    this.recurrenceMessage = '';
   }
 
   createRecurrence() {
@@ -1059,9 +1115,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
       rule_type: this.recurrenceRuleType,
     };
 
-    if (this.recurrenceFrequency === 'weekly') {
-      payload['weekday'] = this.recurrenceWeekday;
-    }
+    const editing = !!this.recurrenceRule;
     const request = this.recurrenceRule
       ? this.api.updateRecurrence(this.selectedTask.id, payload)
       : this.api.createRecurrence(this.selectedTask.id, payload);
@@ -1070,9 +1124,10 @@ export class ProjectComponent implements OnInit, OnDestroy {
         this.recurrenceRule =
           (response as { recurrence?: RecurrenceRule }).recurrence ||
           this.recurrenceRule;
-        this.recurrenceMessage = this.recurrenceRule
+        this.recurrenceMessage = editing
           ? 'Recorrência atualizada com sucesso.'
           : 'Recorrência criada com sucesso.';
+        this.showRecurrenceModal = false;
         if (this.selectedTask) {
           this.selectedTask = {
             ...this.selectedTask,
@@ -1084,6 +1139,23 @@ export class ProjectComponent implements OnInit, OnDestroy {
         this.recurrenceMessage =
           err?.error?.message || 'Não foi possível criar a recorrência.';
       },
+    });
+  }
+
+  deleteRecurrence() {
+    if (!this.selectedTask || !this.recurrenceRule) return;
+    if (!confirm('Eliminar a recorrência desta tarefa?')) return;
+    this.api.deleteRecurrence(this.selectedTask.id).subscribe({
+      next: () => {
+        this.resetRecurrenceForm(null);
+        this.recurrenceMessage = 'Recorrência eliminada com sucesso.';
+        if (this.selectedTask) {
+          this.selectedTask = { ...this.selectedTask, recurrence: null };
+        }
+      },
+      error: (error) =>
+        (this.recurrenceMessage =
+          error?.error?.message || 'Não foi possível eliminar a recorrência.'),
     });
   }
 

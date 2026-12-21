@@ -233,6 +233,7 @@ export interface Task {
   due_date: string | null;
   completed_at?: string | null;
   next_alert_date: string | null;
+  alert_offset_days?: number | null;
   total_time?: number;
   expected_time?: number | null;
   subtask_count?: number;

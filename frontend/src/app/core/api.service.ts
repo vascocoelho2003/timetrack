@@ -256,7 +256,7 @@ export class ApiService {
     status?: string;
     priority?: string;
     dueDate?: string | null;
-    alertDate?: string | null;
+    alertOffsetDays?: number | null;
     assigneeIds?: number[];
     parentTaskId?: number | null;
     expectedTime?: number | null;
@@ -337,6 +337,17 @@ export class ApiService {
     return this.http.put<{ message: string; recurrence: unknown }>(
       `${API}/tasks/recurrence/${taskId}`,
       data,
+    );
+  }
+
+  /**
+   * Elimina a recorrencia de uma tarefa
+   * @param taskId
+   * @returns
+   */
+  deleteRecurrence(taskId: number) {
+    return this.http.delete<{ message: string }>(
+      `${API}/tasks/recurrence/${taskId}`,
     );
   }
 

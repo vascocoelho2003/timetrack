@@ -34,8 +34,8 @@ const URI = process.env.URI;
 app.use(cors({ origin: "http://localhost:4200", credentials: true }));
 app.use(express.json());
 
-cron.schedule("30 10 * * *", async () => {
-  console.log("A verificar tarefas que vencem dentro de uma semana...");
+cron.schedule("15 15 * * *", async () => {
+  console.log("O prazo das suas tarefas está a terminar...");
   await getNearDueDateTasks();
 });
 

@@ -80,7 +80,7 @@ function cloneTask(task, date, sourceTaskId, users, logged_user_id) {
     )
     .run(
       task.task_list_id,
-      task.id,
+      task.parent_task_id ?? null,
       task.title,
       task.description,
       task.priority,
@@ -178,17 +178,21 @@ function verifyBusinessDate(recurrenceRule, dueDate) {
  * @returns
  */
 function getNthBusinessDay(year, month, n) {
+  n = Math.max(n, 1);
   let businessDays = 0;
+  let lastBusinessDate = null;
 
   for (let day = 1; ; day++) {
     const date = new Date(year, month, day);
 
     if (date.getMonth() !== month) {
-      return null;
+      // O mês tem menos de n dias úteis: usa o último dia útil
+      return lastBusinessDate;
     }
 
     if (isBusinessDay(date)) {
       businessDays++;
+      lastBusinessDate = date;
 
       if (businessDays === n) {
         return date;
@@ -316,20 +320,13 @@ function calculateBusinessDay(rule, currentDate) {
       break;
     }
     case "yearly": {
-      next.setFullYear(current.getFullYear() + rule.interval);
-      next.setMonth(rule.month_of_year - 1);
-      next.setDate(1);
-      let businessDayCount = 0;
-      while (true) {
-        if (isBusinessDay(next)) {
-          businessDayCount++;
-          if (businessDayCount === rule.business_day) {
-            break;
-          }
-        }
-        next.setDate(next.getDate() + 1);
-      }
-      break;
+      // A tabela não tem coluna business_day: o n-ésimo dia útil vem do prazo atual
+      const businessDay = getBusinessDayNumber(currentDate);
+      return getNthBusinessDay(
+        current.getFullYear() + rule.interval,
+        current.getMonth(),
+        businessDay,
+      );
     }
     default:
       throw new Error("Unsupported frequency");

@@ -18,8 +18,28 @@ const {
   isPersonalTaskOwner,
 } = require("../utils/permissions");
 
-const { getDaysBetweenAlertAndDue } = require("../utils/diffDates");
+const { parseAlertOffset, computeAlertDate } = require("../utils/diffDates");
 const { taskHasRegisteredTime } = require("../utils/taskTime");
+const WEEKDAY_NAMES = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+
+/**
+ * Obtém o dia da semana (nome em inglês, como guardado na regra) de uma data
+ * @param {*} dateValue data no formato YYYY-MM-DD ou ISO
+ * @returns
+ */
+function weekdayFromDate(dateValue) {
+  const [y, m, d] = String(dateValue).slice(0, 10).split("-").map(Number);
+  return WEEKDAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
 const router = express.Router();
 router.use(authMiddleware);
 
@@ -206,8 +226,8 @@ router.post("/", (req, res) => {
     expectedTime,
   } = req.body;
 
-  let { dueDate = null, alertDate = null } = req.body;
-  let alert_offset_days = null;
+  let { dueDate = null } = req.body;
+  const parsedAlert = parseAlertOffset(req.body.alertOffsetDays);
 
   created_by_user = req.user.id;
 
@@ -265,14 +285,18 @@ router.post("/", (req, res) => {
     Array.isArray(assigneeIds) && assigneeIds.length
       ? assigneeIds
       : [req.user.id];
-  if (alertDate && dueDate) {
-    alert_offset_days = getDaysBetweenAlertAndDue(alertDate, dueDate);
+  if (!parsedAlert.ok) {
+    return res
+      .status(400)
+      .json({ error: "Os dias de alerta têm de ser um número inteiro >= 0" });
   }
-  if (alert_offset_days != null && alert_offset_days <= 0) {
-    alert_offset_days = 0;
-    alertDate = null;
-    dueDate = null;
+  if (parsedAlert.value != null && !dueDate) {
+    return res
+      .status(400)
+      .json({ error: "Defina um prazo para poder definir um alerta" });
   }
+  const alert_offset_days = parsedAlert.value;
+  const alertDate = computeAlertDate(dueDate, alert_offset_days);
 
   let expectedSeconds = null;
   if (!resolvedParentId) {
@@ -524,7 +548,7 @@ router.put("/:taskId", (req, res) => {
     dueDate,
     assigneeIds,
     clientId,
-    next_alert_date,
+    alertOffsetDays,
     docs_url,
     taskListId,
     expectedTime,
@@ -542,6 +566,22 @@ router.put("/:taskId", (req, res) => {
             "O campo Docs tem de ser um URL válido (ex: https://exemplo.com)",
         });
     }
+  }
+
+  const parsedAlertOffset = parseAlertOffset(alertOffsetDays);
+  if (!parsedAlertOffset.ok) {
+    return res
+      .status(400)
+      .json({ error: "Os dias de alerta têm de ser um número inteiro >= 0" });
+  }
+  if (
+    alertOffsetDays !== undefined &&
+    parsedAlertOffset.value != null &&
+    !(dueDate || ctx.due_date)
+  ) {
+    return res
+      .status(400)
+      .json({ error: "Defina um prazo para poder definir um alerta" });
   }
 
   const parsedExpected = parseExpectedTime(expectedTime);
@@ -621,7 +661,6 @@ router.put("/:taskId", (req, res) => {
         status = COALESCE(?, status),
         priority = COALESCE(?, priority),
         due_date = COALESCE(?, due_date),
-        next_alert_date = COALESCE(?, next_alert_date),
         client_id = COALESCE(?, client_id),
         docs_url = COALESCE(?, docs_url)
       WHERE id = ?
@@ -636,13 +675,32 @@ router.put("/:taskId", (req, res) => {
       status ?? null,
       priority ?? null,
       dueDate !== undefined ? dueDate : null,
-      next_alert_date !== undefined ? next_alert_date : null,
       clientId !== undefined ? clientId : null,
       parsedDocsUrl ? (parsedDocsUrl.url ?? "") : null,
       taskId,
     );
     if (assigneeIds !== undefined) setAssignees(taskId, assigneeIds);
+    const effectiveDue = dueDate || ctx.due_date;
+    let effectiveOffset =
+      ctx.next_alert_date != null ? ctx.alert_offset_days : null;
+    if (alertOffsetDays !== undefined) effectiveOffset = parsedAlertOffset.value;
+    const newAlertDate = computeAlertDate(effectiveDue, effectiveOffset);
+    if (
+      alertOffsetDays !== undefined ||
+      (dueDate && ctx.next_alert_date != null)
+    ) {
+      db.prepare(
+        `UPDATE tasks SET next_alert_date = ?, alert_offset_days = ?,
+           near_due_email_sent = CASE WHEN COALESCE(next_alert_date, '') != COALESCE(?, '') THEN 0 ELSE near_due_email_sent END
+         WHERE id = ?`,
+      ).run(newAlertDate, effectiveOffset ?? 0, newAlertDate, taskId);
+    }
     const recurrence = getRecurrency(taskId);
+    if (dueDate && recurrence?.frequency === "weekly") {
+      db.prepare(
+        "UPDATE recurrence_rules SET weekday = ? WHERE task_id = ?",
+      ).run(weekdayFromDate(dueDate), taskId);
+    }
     if (
       dueDate &&
       (recurrence?.frequency === "monthly" ||
@@ -1119,7 +1177,6 @@ router.post("/recurrence/:taskId", (req, res) => {
   const {
     frequency,
     interval,
-    weekday,
     day_of_month,
     month_of_year,
     start_date,
@@ -1143,14 +1200,14 @@ router.post("/recurrence/:taskId", (req, res) => {
 
   let calculatedDayOfMonth = day_of_month;
   let calculatedMonthOfYear = month_of_year;
+  if (!task.due_date) {
+    return res.status(400).json({
+      message: "Defina um prazo na tarefa antes de criar uma recorrência",
+    });
+  }
+  const calculatedWeekday =
+    frequency === "weekly" ? weekdayFromDate(task.due_date) : null;
   if (frequency === "monthly" || frequency === "yearly") {
-    if (!task.due_date) {
-      return res
-        .status(400)
-        .json({
-          message: "As frequências mensal e anual requerem um prazo na tarefa",
-        });
-    }
     const [, month, day] = String(task.due_date)
       .slice(0, 10)
       .split("-")
@@ -1168,11 +1225,11 @@ router.post("/recurrence/:taskId", (req, res) => {
     taskId,
     frequency,
     interval,
-    weekday,
-    calculatedDayOfMonth,
-    calculatedMonthOfYear,
-    start_date,
-    end_date,
+    calculatedWeekday,
+    calculatedDayOfMonth ?? null,
+    calculatedMonthOfYear ?? null,
+    start_date || task.due_date || new Date().toISOString(),
+    end_date ?? null,
     rule_type,
   );
 
@@ -1225,7 +1282,6 @@ router.put("/recurrence/:taskId", (req, res) => {
   const {
     frequency,
     interval,
-    weekday,
     day_of_month,
     month_of_year,
     start_date,
@@ -1234,14 +1290,14 @@ router.put("/recurrence/:taskId", (req, res) => {
   } = req.body;
   let calculatedDayOfMonth = day_of_month;
   let calculatedMonthOfYear = month_of_year;
+  if (!task.due_date) {
+    return res.status(400).json({
+      message: "Defina um prazo na tarefa antes de criar uma recorrência",
+    });
+  }
+  const calculatedWeekday =
+    frequency === "weekly" ? weekdayFromDate(task.due_date) : null;
   if (frequency === "monthly" || frequency === "yearly") {
-    if (!task.due_date) {
-      return res
-        .status(400)
-        .json({
-          message: "As frequências mensal e anual requerem um prazo na tarefa",
-        });
-    }
     const [, month, day] = String(task.due_date)
       .slice(0, 10)
       .split("-")
@@ -1260,10 +1316,10 @@ router.put("/recurrence/:taskId", (req, res) => {
   ).run(
     frequency,
     interval,
-    weekday ?? null,
+    calculatedWeekday,
     calculatedDayOfMonth ?? null,
     calculatedMonthOfYear ?? null,
-    start_date,
+    start_date || recurrence.start_date || task.due_date || new Date().toISOString(),
     end_date ?? null,
     rule_type,
     taskId,
@@ -1273,6 +1329,41 @@ router.put("/recurrence/:taskId", (req, res) => {
     message: "Regra de recorrência atualizada com sucesso",
     recurrence: getRecurrency(taskId),
   });
+});
+
+/**
+ * @openapi
+ * /api/tasks/recurrence/{taskId}:
+ *   delete:
+ *     tags: [Tasks]
+ *     summary: Elimina a regra de recorrência de uma tarefa
+ *     description: Elimina a regra de recorrência da tarefa. As tarefas já criadas não são afetadas.
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Regra de recorrência eliminada com sucesso
+ *       403:
+ *         description: Apenas admins podem gerir recorrências
+ *       404:
+ *         description: Tarefa ou regra de recorrência não encontrada
+ */
+router.delete("/recurrence/:taskId", (req, res) => {
+  const taskId = +req.params.taskId;
+  const task = getTaskWithContext(taskId);
+  if (!task) return res.status(404).json({ message: "Tarefa não encontrada" });
+  if (!isTeamAdmin(req.user.id, task.team_id)) {
+    return res
+      .status(403)
+      .json({ message: "Apenas admins podem gerir recorrências" });
+  }
+  if (!getRecurrency(taskId)) {
+    return res
+      .status(404)
+      .json({ message: "Regra de recorrência não encontrada" });
+  }
+  db.prepare("DELETE FROM recurrence_rules WHERE task_id = ?").run(taskId);
+  res.json({ message: "Regra de recorrência eliminada com sucesso" });
 });
 
 /**

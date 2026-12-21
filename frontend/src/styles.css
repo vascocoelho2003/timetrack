@@ -319,7 +319,7 @@ select:focus {
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
-  transition: background 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
 
 .btn-primary {
@@ -334,6 +334,41 @@ select:focus {
 .btn-danger {
   background: var(--danger);
   color: white;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--danger);
+  color: white;
+}
+
+.modal-overlay-top {
+  z-index: 120;
+}
+
+.recurrence-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.recurrence-empty p {
+  margin: 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
 }
 
 .btn-ghost {
@@ -1398,4 +1433,16 @@ body {
 
 .cdk-overlay-backdrop.assignee-select-backdrop {
   background: transparent;
+}
+
+/* Campos numéricos sem setas nativas, para ficarem iguais aos restantes inputs */
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
