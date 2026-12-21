@@ -289,8 +289,8 @@
             </div>
           </details>
         }
-
         @if (isAdmin) {
+          <br>
           <details class="form-section">
             <summary>Recorrência</summary>
             <div class="form-section-body">
@@ -308,6 +308,7 @@
               } @else {
                 <br>
                 <div class="recurrence-empty">
+                  
                   <p class="muted">{{ selectedTask.due_date ? 'Esta tarefa não tem recorrência.' : 'Defina e guarde um prazo na tarefa para poder criar uma recorrência.' }}</p>
                   <button class="btn btn-primary btn-sm" type="button" [disabled]="!selectedTask.due_date" (click)="openRecurrenceModal()">+ Adicionar recorrência</button>
                 </div>
