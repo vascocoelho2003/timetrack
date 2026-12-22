@@ -1,0 +1,106 @@
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+.kz-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 515px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.kz-title {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.kz-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 14px 14px;
+}
+
+table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 8px;
+  font-size: 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: var(--bg);
+}
+
+th.current,
+td.current {
+  background: rgba(59, 130, 246, 0.12);
+}
+
+th a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+th a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.chip-title {
+  font-weight: 600;
+}
+
+.chip-state {
+  font-size: 0.68rem;
+}
+
+.chip.done {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.chip.doing {
+  background: #fef3c7;
+  color: #713f12;
+}
+
+.chip.late {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.chip.planned {
+  background: #e2e8f0;
+  color: #334155;
+}

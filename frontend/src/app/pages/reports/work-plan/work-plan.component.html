@@ -1,0 +1,49 @@
+<section class="kz-card">
+  <h2 class="kz-title">Plano de Trabalho</h2>
+  <div class="kz-body">
+    @if (error) {
+      <p class="muted">Não foi possível carregar o plano de trabalho.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Projeto</th>
+            @for (week of weeks; track week.start) {
+              <th [class.current]="week.current">
+                Semana {{ week.number }}@if (week.current) { · atual }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (project of projects; track project.id) {
+            <tr>
+              <th scope="row">
+                <a [routerLink]="['/projects', project.id]">{{ project.name }}</a>
+              </th>
+              @for (week of weeks; track week.start) {
+                <td [class.current]="week.current">
+                  @for (task of tasksFor(project.id, week); track task.id) {
+                    <a
+                      class="chip"
+                      [class]="'chip ' + state(task).css"
+                      [routerLink]="['/projects', project.id]"
+                      [queryParams]="{ task: task.id }"
+                    >
+                      <span class="chip-title">{{ task.title }}</span>
+                      <span class="chip-state">{{ state(task).label }}</span>
+                    </a>
+                  }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="muted">Ainda não tem projetos.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</section>

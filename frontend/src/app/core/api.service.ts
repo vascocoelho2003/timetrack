@@ -34,7 +34,8 @@ import {
   AdminTeam,
   AdminProject,
   DepartmentMember,
-  TeamModel
+  TeamModel,
+  WorkPlan
 } from './models';
 import { environment } from '../../environments/environments';
 
@@ -853,6 +854,16 @@ export class ApiService {
       token,
       password,
       passwordConfirm,
+    });
+  }
+
+  // KAIZEN
+  /**
+   * Obtém o Plano de Trabalho entre duas datas (yyyy-MM-dd)
+   */
+  getWorkPlan(from: string, to: string) {
+    return this.http.get<WorkPlan>(`${API}/kaizen/plan`, {
+      params: { from, to },
     });
   }
 }

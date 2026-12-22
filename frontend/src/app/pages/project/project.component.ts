@@ -53,7 +53,7 @@ import { AssigneeSelectComponent } from '../../shared/assignee-select/assignee-s
     DragDropModule,
     AssigneeSelectComponent,
   ],
-  styleUrls: ['./project.component.css'],
+  styleUrls: ['./project.component.css', './project-actions.css'],
   templateUrl: './project.component.html',
 })
 export class ProjectComponent implements OnInit, OnDestroy {

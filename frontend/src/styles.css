@@ -29,13 +29,16 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
+/* Arial em toda a app, incluindo botões, campos e componentes Material
+   (os ícones Material mantêm a sua própria fonte) */
+body,
+body *:not(mat-icon):not(.material-icons) {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
 body {
   margin: 0;
-  font-family:
-    "Segoe UI",
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -900,9 +903,38 @@ select:focus {
 }
 
 .modal.card.task-modal .form-section-body {
-  padding: 0 0.9rem 0.9rem;
+  padding: 0.85rem 0.9rem 0.9rem;
   background: var(--surface);
   border-radius: 0 0 10px 10px;
+}
+
+/* O espaço por baixo do título vem só do padding da secção */
+.modal.card.task-modal .form-section-body > :first-child,
+.modal.card.task-modal .form-section-body > :first-child > p:first-child {
+  margin-top: 0;
+}
+
+.modal.card.task-modal .task-modal-body > br,
+.modal.card.task-modal .form-section-body .time-compare ~ br,
+.modal.card.task-modal .form-section-body > br:first-child,
+.modal.card.task-modal .form-section-body .inline-form > br {
+  display: none;
+}
+
+.modal.card.task-modal .form-section-body .recurrence-empty {
+  padding-top: 0;
+}
+
+.modal.card.task-modal .form-section-body > br:first-child + * {
+  margin-top: 0;
+}
+
+.modal.card.task-modal .form-section-body > br:first-child + * > p:first-child {
+  margin-top: 0;
+}
+
+.modal.card.task-modal .form-section-body p.muted {
+  margin-bottom: 0.65rem;
 }
 
 .form-section-body .time-compare {

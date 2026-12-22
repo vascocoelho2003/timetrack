@@ -1,0 +1,76 @@
+/* Botões de ação do projeto, no mesmo estilo dos relatórios da dashboard */
+.project-page .btn svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.project-page .header-actions > .btn,
+.project-page .file-upload-row > .btn {
+  justify-content: center;
+  gap: 8px;
+}
+
+.project-page .header-actions > .btn-ghost,
+.project-page .file-upload-row > .btn-ghost {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.project-page .btn-ghost > svg {
+  stroke: var(--primary);
+}
+
+.project-page .view-switch .btn {
+  gap: 6px;
+}
+
+.project-page .file-upload-row > * {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .project-page .header-actions,
+  .project-page .file-upload-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .project-page .header-actions > *,
+  .project-page .file-upload-row > * {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .project-page .header-actions > .btn,
+  .project-page .file-upload-row > .btn {
+    padding: 12px;
+  }
+
+  .project-page .view-switch,
+  .project-page .header-actions > .btn-primary,
+  .project-page .header-actions > .btn-danger,
+  .project-page .header-actions > .btn:last-child,
+  .project-page .file-upload-row > a,
+  .project-page .file-upload-row > span {
+    grid-column: 1 / -1;
+  }
+
+  .project-page .view-switch .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .project-page .file-upload-row > span {
+    order: 1;
+    overflow-wrap: anywhere;
+  }
+}

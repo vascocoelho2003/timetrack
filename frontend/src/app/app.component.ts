@@ -32,6 +32,11 @@ export class AppComponent implements OnInit {
   projects: Project[] = [];
   lists: TaskList[] = [];
 
+  @HostListener('document:keydown.escape')
+  closeMenuOnEscape() {
+    this.closeMenu();
+  }
+
   @HostListener('window:resize')
   checkMenu() {
     this.showBurger = window.innerWidth < 980;

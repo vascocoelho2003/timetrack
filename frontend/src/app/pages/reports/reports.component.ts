@@ -5,10 +5,11 @@ import { my_projects, todo_tasks, User } from '../../core/models';
 import { AuthService } from '../../core/auth.service';
 import { ApiService } from '../../core/api.service';
 import { CommonModule } from '@angular/common';
+import { WorkPlanComponent } from './work-plan/work-plan.component';
 
 @Component({
   selector: 'app-reports',
-  imports: [RouterLink, CommonModule],
+  imports: [RouterLink, CommonModule, WorkPlanComponent],
   templateUrl: './reports.component.html',
   styleUrl: './reports.component.css',
 })

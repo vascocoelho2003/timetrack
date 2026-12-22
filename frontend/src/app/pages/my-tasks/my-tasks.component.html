@@ -8,17 +8,17 @@
           type="button"
           [class.active]="viewMode === 'list'"
           (click)="setViewMode('list')">
-          Lista
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg> Lista
         </button>
         <button
           class="btn btn-ghost"
           type="button"
           [class.active]="viewMode === 'calendar'"
           (click)="setViewMode('calendar')">
-          Calendário
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-2 5h18M8 3v4m8-4v4"/></svg> Calendário
         </button>
       </div>
-      <button class="btn btn-primary" type="button" (click)="openNewTaskForm()">Nova tarefa</button>
+      <button class="btn btn-primary" type="button" (click)="openNewTaskForm()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nova tarefa</button>
     </div>
   </div>
 
@@ -549,6 +549,7 @@
               </nav>
             }
             <div class="inline-form">
+              <br>
               <input [(ngModel)]="newComment" placeholder="Adicionar comentário..." />
               <button class="btn btn-primary" (click)="postComment()">Enviar</button>
             </div>

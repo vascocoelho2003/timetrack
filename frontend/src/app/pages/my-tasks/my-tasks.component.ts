@@ -39,7 +39,7 @@ import { AssigneeSelectComponent } from '../../shared/assignee-select/assignee-s
   standalone: true,
   imports: [FormsModule, NumberInputComponent, FullCalendarModule, AssigneeSelectComponent],
   templateUrl: './my-tasks.component.html',
-  styleUrl: './my-tasks.component.css',
+  styleUrls: ['./my-tasks.component.css', '../project/project-actions.css'],
 })
 export class MyTasksComponent implements OnInit {
   tasks: Task_proj[] = [];

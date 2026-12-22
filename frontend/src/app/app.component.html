@@ -9,10 +9,14 @@
         type="button"
         (click)="toggleMenu()"
         [attr.aria-expanded]="menuOpen"
-        aria-label="Abrir menu">
-        ☰
+        [class.open]="menuOpen"
+        [attr.aria-label]="menuOpen ? 'Fechar menu' : 'Abrir menu'">
+        <span></span><span></span><span></span>
       </button>
     </div>
+    @if (menuOpen) {
+      <div class="nav-backdrop" (click)="closeMenu()"></div>
+    }
     <nav
       class="header-nav"
       [class.open]="menuOpen">
@@ -21,6 +25,7 @@
         class="nav-link"
         [class.active]="isActive('/reports')"
         (click)="closeMenu()">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg>
         Relatórios
       </a>
       <a
@@ -28,6 +33,7 @@
         class="nav-link"
         [class.active]="isActive('/teams')"
         (click)="closeMenu()">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10a7 7 0 0 1 14 0m0-17.9a4 4 0 0 1 0 7.8M18 14.6a7 7 0 0 1 4 6.4"/></svg>
         Equipas
       </a>
       <a
@@ -35,6 +41,7 @@
         class="nav-link"
         [class.active]="isActive('/my_projects')"
         (click)="closeMenu()">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
         Projetos
       </a>
       <a
@@ -42,6 +49,7 @@
         class="nav-link"
         [class.active]="isActive('/my-tasks')"
         (click)="closeMenu()">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8m0 6v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>
         Tarefas
       </a>
       @if (!timer.activeEntry()) {
@@ -50,6 +58,7 @@
             class="btn-start-timer-menu"
             type="button"
             (click)="startQuickTimer(); closeMenu()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72L19.25 12 8 5.14z"/></svg>
             Start Timer
           </button>
         </div>
@@ -57,10 +66,14 @@
       <div class="nav-account">
         <a
           routerLink="/my-profile"
-          class="nav-link"
+          class="nav-link nav-profile"
           [class.active]="isActive('/my-profile')"
           (click)="closeMenu()">
-          {{ auth.currentUser()?.username }}
+          <span class="nav-avatar">{{ auth.currentUser()?.username?.charAt(0) }}</span>
+          <span class="nav-profile-text">
+            <span class="nav-profile-name">{{ auth.currentUser()?.username }}</span>
+            <small>Ver perfil</small>
+          </span>
         </a>
         <button
           class="nav-link nav-link-btn"
@@ -69,7 +82,7 @@
           {{ darkMode ? '☀️ Claro' : '🌙 Escuro' }}
         </button>
         <button
-          class="nav-link nav-link-btn"
+          class="nav-link nav-link-btn nav-logout"
           type="button"
           (click)="auth.logout(); closeMenu()">
           Sair
@@ -132,10 +145,14 @@
         type="button"
         (click)="toggleMenu()"
         [attr.aria-expanded]="menuOpen"
-        aria-label="Abrir menu">
-        ☰
+        [class.open]="menuOpen"
+        [attr.aria-label]="menuOpen ? 'Fechar menu' : 'Abrir menu'">
+        <span></span><span></span><span></span>
       </button>
     </div>
+    @if (menuOpen) {
+      <div class="nav-backdrop" (click)="closeMenu()"></div>
+    }
     <nav
       class="header-nav"
       [class.open]="menuOpen">
@@ -144,6 +161,7 @@
         class="nav-link"
         [class.active]="isActive('/admin-panel/users')"
         (click)="closeMenu()">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 10a8 8 0 0 1 16 0"/></svg>
         Utilizadores
       </a>
       <a
@@ -151,22 +169,28 @@
       class="nav-link"
       [class.active]="isActive('/admin-panel/departments')"
       (click)="closeMenu()">
-      Departamentos
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16m0-10h3a1 1 0 0 1 1 1v9M2 21h20M8 7h4m-4 4h4m-4 4h4"/></svg>
+        Departamentos
       </a>
       <a
       routerLink="/admin-panel/teams"
       class="nav-link"
       [class.active]="isActive('/admin-panel/teams')"
       (click)="closeMenu()">
-      Equipas
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 10a7 7 0 0 1 14 0m0-17.9a4 4 0 0 1 0 7.8M18 14.6a7 7 0 0 1 4 6.4"/></svg>
+        Equipas
       </a>
       <div class="nav-account">
         <a
           routerLink="/my-profile"
-          class="nav-link"
+          class="nav-link nav-profile"
           [class.active]="isActive('/my-profile')"
           (click)="closeMenu()">
-          {{ auth.currentUser()?.username }}
+          <span class="nav-avatar">{{ auth.currentUser()?.username?.charAt(0) }}</span>
+          <span class="nav-profile-text">
+            <span class="nav-profile-name">{{ auth.currentUser()?.username }}</span>
+            <small>Ver perfil</small>
+          </span>
         </a>
         <button
           class="nav-link nav-link-btn"
@@ -175,7 +199,7 @@
           {{ darkMode ? '☀️ Claro' : '🌙 Escuro' }}
         </button>
         <button
-          class="nav-link nav-link-btn"
+          class="nav-link nav-link-btn nav-logout"
           type="button"
           (click)="auth.logout(); closeMenu()">
           Sair

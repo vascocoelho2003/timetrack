@@ -24,37 +24,35 @@
       }
       <div class="inline-form header-actions">
         <div class="view-switch" role="group" aria-label="Vista">
-          <button class="btn btn-ghost" type="button" [class.active]="viewMode === 'board'" (click)="viewMode = 'board'">Board</button>
-          <button class="btn btn-ghost" type="button" [class.active]="viewMode === 'list'" (click)="viewMode = 'list'">Lista</button>
+          <button class="btn btn-ghost" type="button" [class.active]="viewMode === 'board'" (click)="viewMode = 'board'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4Zm6 0h4v10h-4Zm6 0h4v13h-4Z"/></svg> Board</button>
+          <button class="btn btn-ghost" type="button" [class.active]="viewMode === 'list'" (click)="viewMode = 'list'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg> Lista</button>
         </div>
-        <button class="btn btn-ghost" [routerLink]="['/projects', project?.id, 'closed-tasks']">Closed Tasks</button>
+        <button class="btn btn-ghost" [routerLink]="['/projects', project?.id, 'closed-tasks']"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg> Closed Tasks</button>
       @if (isAdmin) {
-        <button class="btn btn-ghost" (click)="showNewList = !showNewList">Criar Lista</button>
+        <button class="btn btn-ghost" (click)="showNewList = !showNewList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Criar Lista</button>
         @if (viewMode === 'list') {
           <button
             class="btn btn-primary"
             type="button"
             [disabled]="!lists.length"
             (click)="openNewTaskFromList()">
-            Nova tarefa
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nova tarefa
           </button>
         }
-        <button class="btn btn-danger btn-sm" (click)="deleteProject()" title="Eliminar projeto">Eliminar projeto</button>
+        <button class="btn btn-danger btn-sm" (click)="deleteProject()" title="Eliminar projeto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Eliminar projeto</button>
       }
       </div>
     </div>  
-    @if(isAdmin){
-    <a href="Tarefas.xlsx" download="Tarefas.xlsx" class="btn btn-primary">Download Template</a><br><br>
-  }
     <div class="inline-form file-upload-row">
       @if (isAdmin) {
+      <a href="Tarefas.xlsx" download="Tarefas.xlsx" class="btn btn-ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-4 5 5 5-5M5 20h14"/></svg> Download Template</a>
       <input type="file" id="excelFile" accept=".xlsx,.xls" (change)="onFileSelected($event)" style="display:none;" />
-      <label for="excelFile" class="btn btn-ghost">Escolher ficheiro</label>
+      <label for="excelFile" class="btn btn-ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5"/></svg> Escolher ficheiro</label>
       @if (selectedFileName) {
         <span class="muted">{{ selectedFileName }}</span>
       }
 
-      <button class="btn btn-primary" (click)="submitExcel()" [disabled]="!selectedFile">Submeter</button>
+      <button class="btn btn-primary" (click)="submitExcel()" [disabled]="!selectedFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m-5 4 5-5 5 5M5 20h14"/></svg> Submeter</button>
       }
     </div>
     <section class="task-filters">

@@ -343,3 +343,16 @@ export interface DepartmentMember {
   profile: 'admin' | 'user' | string;
   active: boolean;
 }
+// KAIZEN
+export interface WorkPlanTask {
+  id: number;
+  title: string;
+  status: 'todo' | 'doing' | 'done';
+  due_date: string;
+  project_id: number;
+}
+
+export interface WorkPlan {
+  projects: { id: number; name: string }[];
+  tasks: WorkPlanTask[];
+}
